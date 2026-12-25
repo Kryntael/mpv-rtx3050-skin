@@ -1,0 +1,13 @@
+# Runtime caches & logs
+portable_config/cache/
+portable_config/script-opts/memo-history.log
+portable_config/watch_later/
+portable_config/icc-cache/
+
+# Release zip (distributed via GitHub Releases, not git tree)
+*.zip
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
