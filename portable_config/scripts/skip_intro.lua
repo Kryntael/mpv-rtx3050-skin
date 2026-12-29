@@ -1,10 +1,11 @@
 -- =============================================================================
---  skip_intro.lua — Smart OP / ED / Intro / Recap / Preview Skip Prompt
---  Upgraded from Chinna95P/mpv-anime-build:
---    - Uses modern mp.create_osd_overlay("ass-events") (zero conflict with uosc)
---    - Glass Cinema Dark amber styling + Clear Sans Bold font
---    - Positioned above uosc timeline (y=915 on 1080p canvas)
---    - Supports English + Japanese + Romaji chapters (Anime & TV Shows)
+--  skip_intro.lua — Smart OP / ED / Intro / Recap / Preview Skip Prompt (v1.1.0)
+--  Fixes:
+--    - Checks "opening credits" / "intro" before "credits" so movie openings
+--      are not mislabeled as ED
+--    - Ignores chapters longer than 300s (prevents bad movie tags triggering Skip)
+--    - Uses embedded "Clear Sans" font family name (matches ClearSans-Bold.ttf)
+--    - Publishes user-data/skip_intro_enabled for Control Panel status
 -- =============================================================================
 
 local mp = require("mp")
@@ -13,23 +14,26 @@ local opts = {
     enabled = true,
     skip_key = "ENTER",
     timeout = 6.0,
+    max_chapter_secs = 300,
 }
 
+mp.set_property("user-data/skip_intro_enabled", opts.enabled and "yes" or "no")
+
+-- Order matters: check Intro / Opening before generic "credits" (ED)
 local categories = {
+    {
+        label = "Intro",
+        keywords = {
+            "opening credits", "intro", "introduction", "prologue", "cold open", "recap", "previously",
+            "アバン", "アバンタイトル", "序章", "前説"
+        }
+    },
     {
         label = "OP",
         keywords = {
             "opening", " op ", "♪ op", "♪op", "^op$", "op%d", "theme song", "main theme",
             "オープニング", "オープニングテーマ", "opテーマ", "主題歌",
             "ncop", "creditless op", "creditless opening"
-        }
-    },
-    {
-        label = "ED",
-        keywords = {
-            "ending", " ed ", "♪ ed", "♪ed", "^ed$", "ed%d", "credits", "outro", "end roll",
-            "エンディング", "エンディングテーマ", "edテーマ", "結び",
-            "nced", "creditless ed", "creditless ending"
         }
     },
     {
@@ -40,12 +44,13 @@ local categories = {
         }
     },
     {
-        label = "Intro",
+        label = "ED",
         keywords = {
-            "intro", "introduction", "prologue", "cold open", "recap", "previously",
-            "アバン", "アバンタイトル", "序章", "前説"
+            "ending", " ed ", "♪ ed", "♪ed", "^ed$", "ed%d", "end credits", "end roll", "credits", "outro",
+            "エンディング", "エンディングテーマ", "edテーマ", "結び",
+            "nced", "creditless ed", "creditless ending"
         }
-    }
+    },
 }
 
 -- ASS BGR colors matching Glass Cinema Dark palette
@@ -100,21 +105,32 @@ local function get_chapter_label(title)
     return nil
 end
 
+local function get_chapter_duration(list, idx)
+    if not list or not list[idx] then return nil end
+    local start_t = list[idx].time or 0
+    local end_t
+    if list[idx + 1] and list[idx + 1].time then
+        end_t = list[idx + 1].time
+    else
+        end_t = mp.get_property_number("duration")
+    end
+    if not end_t then return nil end
+    return end_t - start_t
+end
+
 local function draw_button(label, remaining, is_hovering)
     local accent = is_hovering and "008CFB" or (label_colors[label] or "008CFB")
-    local text = string.format("▶  SKIP %s  [%s] (%ds)", string.upper(label), opts.skip_key, remaining)
-    local pill_alpha = is_hovering and "28" or "55"
+    local text = string.format("SKIP %s  [%s] (%ds)", string.upper(label), opts.skip_key, remaining)
+    local pill_alpha = is_hovering and "1A" or "38"
 
     local ass = ""
-    -- Glass pill backdrop
     ass = ass .. string.format(
-        "{\\an5\\pos(1670,915)\\p1\\1c&H181210&\\1a&H%s&\\3c&H%s&\\3a&H66&\\bord2\\shad0}m -195 -28 l 195 -28 b 205 -28 205 -28 205 -18 l 205 18 b 205 28 205 28 195 28 l -195 28 b -205 28 -205 28 -205 18 l -205 -18 b -205 -28 -205 -28 -195 -28{\\p0}\n",
+        "{\\an5\\pos(1670,910)\\p1\\1c&H181210&\\1a&H%s&\\3c&H%s&\\3a&H55&\\bord2\\shad0}m -195 -28 l 195 -28 b 205 -28 205 -28 205 -18 l 205 18 b 205 28 205 28 195 28 l -195 28 b -205 28 -205 28 -205 18 l -205 -18 b -205 -28 -205 -28 -195 -28{\\p0}\n",
         pill_alpha, accent
     )
-    -- Crisp label text
     ass = ass .. string.format(
-        "{\\an5\\pos(1670,915)\\fnClear Sans Bold\\fs28\\b1\\bord1\\shad0\\1c&HF8F4F2&\\3c&H181210&}{\\1c&H%s&}▶ {\\1c&HF8F4F2&}%s",
-        accent, text:sub(4)
+        "{\\an5\\pos(1670,910)\\fnClear Sans\\fs26\\b1\\bord1\\shad0\\1c&HF8F4F2&\\3c&H181210&}{\\1c&H%s&}▶  {\\1c&HF8F4F2&}%s",
+        accent, text
     )
     overlay.data = ass
     overlay:update()
@@ -123,7 +139,7 @@ end
 local function draw_feedback(label)
     local accent = label_colors[label] or "008CFB"
     overlay.data = string.format(
-        "{\\an5\\pos(1670,915)\\fnClear Sans Bold\\fs28\\b1\\bord2\\shad1\\3c&H181210&\\1c&H%s&}▶ {\\1c&HF8F4F2&}SKIPPED %s",
+        "{\\an5\\pos(1670,910)\\fnClear Sans\\fs26\\b1\\bord2\\shad1\\3c&H181210&\\1c&H%s&}▶  {\\1c&HF8F4F2&}SKIPPED %s",
         accent, string.upper(label)
     )
     overlay:update()
@@ -148,7 +164,7 @@ local function check_mouse_hover()
     if not osd_w or osd_w == 0 or not osd_h or osd_h == 0 then return false end
     local tx = mx * (1920 / osd_w)
     local ty = my * (1080 / osd_h)
-    return (tx > 1460 and tx < 1880 and ty > 880 and ty < 950)
+    return (tx > 1460 and tx < 1880 and ty > 875 and ty < 945)
 end
 
 local function update_chapter_cache()
@@ -177,7 +193,8 @@ local function on_tick()
     end
 
     local label = get_chapter_label(list[current + 1].title)
-    if label then
+    local ch_dur = get_chapter_duration(list, current + 1)
+    if label and (not ch_dur or ch_dur <= opts.max_chapter_secs) then
         if current ~= state.current_chapter_idx then
             state.current_chapter_idx = current
             state.remaining_seconds = opts.timeout
@@ -219,11 +236,12 @@ end
 
 mp.register_script_message("toggle-skip-intro", function()
     opts.enabled = not opts.enabled
+    mp.set_property("user-data/skip_intro_enabled", opts.enabled and "yes" or "no")
     if not opts.enabled then
         unbind_all()
         clear_overlay()
     end
-    mp.osd_message("Skip Intro Prompt: " .. (opts.enabled and "ON" or "OFF"))
+    mp.osd_message("Skip OP/ED Prompt: " .. (opts.enabled and "ON" or "OFF"))
 end)
 
 mp.add_periodic_timer(0.1, on_tick)

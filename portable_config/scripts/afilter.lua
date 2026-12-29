@@ -73,15 +73,19 @@ local sfa_whlist = o.sofa_whitelist
 
 local drc_enable = txt2bool(o.drc_enabled)
 local dnm_enable = txt2bool(o.dnm_enabled)
-local snm_enable = txt2bool(o.lnm_enabled)
+local snm_enable = txt2bool(o.snm_enabled)
 local lnm_enable = txt2bool(o.lnm_enabled)
 local sfa_enable = txt2bool(o.sofa_enabled)
+
+local function escape_lavfi_path(p)
+	return (p:gsub("\\", "/"):gsub(":", "\\:"):gsub("'", "\\'"))
+end
 
 local drc_filter = { enabled = false, syntax = 'acompressor=threshold=' .. o.drc_threshold .. 'dB:ratio=' .. o.drc_ratio .. ':attack=' .. o.drc_attack .. ':release=' .. o.drc_release .. ':makeup=' .. o.drc_makeup .. 'dB:knee=' .. o.drc_knee .. 'dB' }
 local dnm_filter = { enabled = false, syntax = 'dynaudnorm=f=' .. o.dnm_frame .. ':g=' .. o.dnm_gauss .. ':m=' .. o.dnm_ratio .. ':p=' .. o.dnm_peak .. ':t=' .. o.dnm_minthres }
 local snm_filter = { enabled = false, syntax = 'speechnorm=p=' .. o.snm_peak .. ':e=' .. o.snm_expand .. ':c=' .. o.snm_compress .. ':t=' .. o.snm_threshold .. ':r=' .. o.snm_raise .. ':f=' .. o.snm_fall }
 local lnm_filter = { enabled = false, syntax = 'loudnorm=i=' .. o.lnm_target .. ':lra=' .. o.lnm_range .. ':tp=' .. o.lnm_peak }
-local sfa_filter = { enabled = false, syntax = 'sofalizer=sofa="' .. mp.command_native({"expand-path", o.sofa_file}) .. '":type='.. o.sofa_type .. ':radius=' .. o.sofa_rad .. ':gain=' .. o.sofa_gain .. ':lfegain=' .. o.sofa_lfe }
+local sfa_filter = { enabled = false, syntax = "sofalizer=sofa='" .. escape_lavfi_path(mp.command_native({"expand-path", o.sofa_file})) .. "':type=" .. o.sofa_type .. ':radius=' .. o.sofa_rad .. ':gain=' .. o.sofa_gain .. ':lfegain=' .. o.sofa_lfe }
 
 -- Misc Functions --------------------------------------------------------------------------------------
 
@@ -234,10 +238,10 @@ end
 
 -- Events and bindings code --------------------------------------------------------------------------------------------------------------------------
 
-mp.add_key_binding('k', "toggle-drc", toggle_drc)
-mp.add_key_binding('s', "toggle-snm", toggle_snm)
-mp.add_key_binding('e', "toggle-lnm", toggle_lnm)
-mp.add_key_binding('E', "toggle-dnm", toggle_dnm)
-mp.add_key_binding('S', "toggle-sfa", toggle_sfa)
+mp.add_key_binding(nil, "toggle-drc", toggle_drc)
+mp.add_key_binding(nil, "toggle-snm", toggle_snm)
+mp.add_key_binding(nil, "toggle-lnm", toggle_lnm)
+mp.add_key_binding(nil, "toggle-dnm", toggle_dnm)
+mp.add_key_binding(nil, "toggle-sfa", toggle_sfa)
 
 mp.register_event("file-loaded", init_filter)

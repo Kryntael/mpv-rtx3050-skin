@@ -51,8 +51,9 @@ Built using the best ideas and verified components from:
 
 | Key | Action |
 |---|---|
+| `Ctrl+E` (or sparkle button) | Open **Interactive Glass Control Panel** (modes, presets & live toggles) |
 | `SPACE` (tap / hold) | Pause / **Hold for 2× fast-forward** (`evafast`) |
-| `Right Click` | Open **uosc Glass Menu** (every profile, shader, audio & sub toggle) |
+| `Right Click` | Open **uosc Glass Menu** (clean, high-contrast, every preset & toggle) |
 | `Ctrl+A` / `Ctrl+N` / `Ctrl+M` | Smart Mode: **Auto** / Force **Anime** / Force **Cinema (Movies/TV)** |
 | `Ctrl+P` | Toggle **Eco / Battery Saver** mode (zero shaders, cool & quiet on battery) |
 | `K` | Show active mode, resolution, codec, HWDEC & shader chain |
@@ -64,9 +65,10 @@ Built using the best ideas and verified components from:
 | `Ctrl+F` | Searchable subtitle dialogue list (`subtitle-lines`) |
 | `Shift+T` | Cycle ASS subtitle override (`no` / `yes` / `force`) |
 | `H` | Recently played history (`memo`) |
+| `L` / `Shift+L` | A-B Loop / Toggle Loop File |
 | `Enter` | Skip OP / ED / Intro / Recap when the glass prompt appears |
 | `Shift+Up` / `Shift+Down` | Jump `+85s` / `-85s` (quick manual OP/ED skip) |
-| `U` | Cycle HWDEC (`nvdec` → `auto-safe` → `no`) |
+| `U` | Cycle HWDEC (`nvdec,auto-safe` → `auto-safe` → `no`) |
 | `I` / `Shift+I` | Toggle playback & GPU stats |
 | `1`–`8` / `Backspace` | Adjust contrast/brightness/gamma/saturation / Reset to reference |
 | `Q` | Save position & quit |
@@ -75,7 +77,7 @@ Built using the best ideas and verified components from:
 
 ## Swapping UI Skin Themes
 
-Three built-in themes live in `portable_config\themes\`:
+Three built-in high-contrast Glass themes live in `portable_config\themes\`:
 - `glass-cinema-dark` *(default — translucent slate + warm amber `#fb8c00`)*
 - `nord-minimal` *(cool arctic slate blue-gray)*
 - `rtx-emerald` *(charcoal glass + NVIDIA green `#76b900`)*
