@@ -118,10 +118,15 @@ local function get_chapter_duration(list, idx)
     return end_t - start_t
 end
 
+local function get_ui_font()
+    return mp.get_property("osd-font") or "Netflix Sans"
+end
+
 local function draw_button(label, remaining, is_hovering)
     local accent = is_hovering and "008CFB" or (label_colors[label] or "008CFB")
     local text = string.format("SKIP %s  [%s] (%ds)", string.upper(label), opts.skip_key, remaining)
     local pill_alpha = is_hovering and "1A" or "38"
+    local font = get_ui_font()
 
     local ass = ""
     ass = ass .. string.format(
@@ -129,8 +134,8 @@ local function draw_button(label, remaining, is_hovering)
         pill_alpha, accent
     )
     ass = ass .. string.format(
-        "{\\an5\\pos(1670,910)\\fnClear Sans\\fs26\\b1\\bord1\\shad0\\1c&HF8F4F2&\\3c&H181210&}{\\1c&H%s&}▶  {\\1c&HF8F4F2&}%s",
-        accent, text
+        "{\\an5\\pos(1670,910)\\fn%s\\fs26\\b1\\bord1\\shad0\\1c&HF8F4F2&\\3c&H181210&}{\\1c&H%s&}▶  {\\1c&HF8F4F2&}%s",
+        font, accent, text
     )
     overlay.data = ass
     overlay:update()
@@ -138,9 +143,10 @@ end
 
 local function draw_feedback(label)
     local accent = label_colors[label] or "008CFB"
+    local font = get_ui_font()
     overlay.data = string.format(
-        "{\\an5\\pos(1670,910)\\fnClear Sans\\fs26\\b1\\bord2\\shad1\\3c&H181210&\\1c&H%s&}▶  {\\1c&HF8F4F2&}SKIPPED %s",
-        accent, string.upper(label)
+        "{\\an5\\pos(1670,910)\\fn%s\\fs26\\b1\\bord2\\shad1\\3c&H181210&\\1c&H%s&}▶  {\\1c&HF8F4F2&}SKIPPED %s",
+        font, accent, string.upper(label)
     )
     overlay:update()
 end

@@ -89,6 +89,26 @@ Switch from PowerShell inside `portable_config`:
 
 ---
 
+## Custom Fonts (Subtitle & UI)
+
+A curated ~1.8 MB font pack is bundled in `portable_config\fonts\`, with **`Netflix Sans`** as the default UI & SRT subtitle font. Live-switch anytime from **Control Panel (`Ctrl+E`) → Custom Fonts** or **Right-Click → Subtitles → Font / Miscellaneous → UI Font** — your choice automatically persists in `script-opts\custom-fonts.conf` across restarts!
+
+| Font | Best For |
+|---|---|
+| `Netflix Sans` *(default — Light/Medium/Bold)* | Movies, TV shows & sleek UI |
+| `Clear Sans` | Clean balanced subtitles & UI |
+| `Futura PT Medium` | Geometric cinema look |
+| `Roboto` | Minimal neutral readability |
+| `MADE TOMMY` | Modern bold UI / subtitles |
+| `Rosario` | Crisp anime fansub style |
+| `Anime Ace 2.0 BB` *(Regular/Bold/Italic)* | Classic manga / anime lettering |
+| `Hey Comic` | Playful anime subtitles |
+| `JetBrains Mono` | Monospace UI / console / stats |
+
+> **Use any font of your own:** Drop a `.ttf` or `.otf` into `portable_config\fonts\` and set `sub-font="..."` or `osd-font="..."` in `mpv.conf` (using the font's family name). Styled anime `.ass` subtitles keep their original typesetting unless you press `Shift+T`.
+
+---
+
 ## Tuning Tips for Your Laptop
 
 1. **Panel Refresh Rate (120–165 Hz):** If you want Smooth-Motion on by default, uncomment `display-fps-override=144` (use your exact Hz), `video-sync=display-resample`, and `interpolation=yes` in `mpv.conf`.

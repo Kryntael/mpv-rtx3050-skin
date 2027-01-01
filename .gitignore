@@ -1,6 +1,7 @@
 # Runtime caches & logs
 portable_config/cache/
 portable_config/script-opts/memo-history.log
+portable_config/script-opts/custom-fonts.conf
 portable_config/watch_later/
 portable_config/icc-cache/
 

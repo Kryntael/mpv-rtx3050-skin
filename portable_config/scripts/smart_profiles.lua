@@ -510,6 +510,70 @@ local function build_menu()
             },
         },
         {
+            title = "Custom Fonts (Subtitle & UI)",
+            icon = "font_download",
+            items = {
+                {
+                    title = "Subtitle Font",
+                    icon = "subtitles",
+                    hint = mp.get_property("sub-font", "Netflix Sans"),
+                    items = (function()
+                        local cur = mp.get_property("sub-font", "Netflix Sans")
+                        local fonts = {
+                            { name = "Netflix Sans", hint = "Cinema (Default)" },
+                            { name = "Clear Sans", hint = "Clean Balanced" },
+                            { name = "Futura PT Medium", hint = "Geometric Cinema" },
+                            { name = "Roboto", hint = "Modern Neutral" },
+                            { name = "MADE TOMMY", hint = "Bold Modern" },
+                            { name = "Rosario", hint = "Anime Fansub" },
+                            { name = "Anime Ace 2.0 BB", hint = "Manga / Comic" },
+                            { name = "Hey Comic", hint = "Playful Anime" },
+                        }
+                        local out = {}
+                        for _, f in ipairs(fonts) do
+                            local active = (cur == f.name)
+                            table.insert(out, {
+                                title = f.name,
+                                hint = active and "ACTIVE" or f.hint,
+                                icon = active and "check" or "text_fields",
+                                active = active,
+                                value = { "script-message-to", mp.get_script_name(), "set-sub-font", f.name },
+                            })
+                        end
+                        return out
+                    end)(),
+                },
+                {
+                    title = "UI / Menu Font",
+                    icon = "style",
+                    hint = mp.get_property("osd-font", "Netflix Sans"),
+                    items = (function()
+                        local cur = mp.get_property("osd-font", "Netflix Sans")
+                        local fonts = {
+                            { name = "Netflix Sans", hint = "Cinema (Default)" },
+                            { name = "Clear Sans", hint = "Clean Bold" },
+                            { name = "Futura PT Medium", hint = "Geometric Sleek" },
+                            { name = "Roboto", hint = "Crisp Minimal" },
+                            { name = "MADE TOMMY", hint = "Modern Rounded" },
+                            { name = "JetBrains Mono", hint = "Monospace Tech" },
+                        }
+                        local out = {}
+                        for _, f in ipairs(fonts) do
+                            local active = (cur == f.name)
+                            table.insert(out, {
+                                title = f.name,
+                                hint = active and "ACTIVE" or f.hint,
+                                icon = active and "check" or "text_fields",
+                                active = active,
+                                value = { "script-message-to", mp.get_script_name(), "set-ui-font", f.name },
+                            })
+                        end
+                        return out
+                    end)(),
+                },
+            },
+        },
+        {
             title = "Clear All Shaders",
             hint = "C",
             icon = "layers_clear",
@@ -524,6 +588,45 @@ local function build_menu()
         on_close = { "script-message-to", mp.get_script_name(), "panel-closed" },
     }
 end
+
+-- Persistent Custom Fonts (saved to script-opts/custom-fonts.conf)
+local fonts_conf_path = mp.command_native({ "expand-path", "~~/script-opts/custom-fonts.conf" })
+
+local function save_fonts(sub_font, ui_font)
+    local f = io.open(fonts_conf_path, "w")
+    if not f then return end
+    f:write("sub-font=" .. (sub_font or mp.get_property("sub-font", "Netflix Sans")) .. "\n")
+    f:write("osd-font=" .. (ui_font or mp.get_property("osd-font", "Netflix Sans")) .. "\n")
+    f:close()
+end
+
+local function load_saved_fonts()
+    local f = io.open(fonts_conf_path, "r")
+    if not f then return end
+    for line in f:lines() do
+        local k, v = line:match("^([^=]+)=(.+)$")
+        if k == "sub-font" and v ~= "" then
+            mp.set_property("sub-font", v)
+        elseif k == "osd-font" and v ~= "" then
+            mp.set_property("osd-font", v)
+        end
+    end
+    f:close()
+end
+
+mp.register_script_message("set-sub-font", function(font_name)
+    if not font_name or font_name == "" then return end
+    mp.set_property("sub-font", font_name)
+    save_fonts(font_name, nil)
+    mp.osd_message("Subtitle Font: " .. font_name, 2.0)
+end)
+
+mp.register_script_message("set-ui-font", function(font_name)
+    if not font_name or font_name == "" then return end
+    mp.set_property("osd-font", font_name)
+    save_fonts(nil, font_name)
+    mp.osd_message("UI Font: " .. font_name .. " (menus update live)", 2.2)
+end)
 
 local function open_menu()
     local json = utils.format_json(build_menu())
@@ -607,5 +710,6 @@ mp.add_key_binding(nil, "show-info", function()
     show_info(4.5)
 end)
 
--- Initialize button states immediately on script startup
+-- Load saved fonts & initialize button states immediately on script startup
+load_saved_fonts()
 mp.add_timeout(0.2, update_uosc_buttons)
